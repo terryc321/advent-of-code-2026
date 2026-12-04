@@ -214,4 +214,129 @@
 ;; total cost is 5691 
 ;; 5691
 
-            
+#|
+;;;;;;;;;;;;;;;;;;;;;;;;;;;; PART TWO ;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+splat them all together 
+
+|#            
+
+(defmacro fixme-macro ()
+  (let ((args (lines "../input.txt")))
+    `(concatenate 'string ,@args)))
+
+
+;; dont know how to compute this , where lines input.txt generates a list of strings
+;; (apply (lambda (xs) (concatenate 'string xs)) (lines "../input.txt")))
+(defparameter *big* (fixme-macro))
+;; 20,000 characters long - how go about this ?
+;;
+
+#|
+
+proposed solution {r...... } has length {s} 
+<     s > <   s  > <     s       >  repeated as many times until run out of text
+r ...... r ..... r ..... r ......
+
+cannot be a solution if - repeats hit wrong character - mismatch 
+a maximum of 
+find likely repeats 
+
+how could think about filling in ? 
+split long string into equal lengths of X , if the string is not long enough it gets padded with 
+???? , this may be useful addition to problem solving
+
+so say split into lengths of five chars
+
+?????
+?vo?v <<== here v on last char 
+??r??
+r????
+?gr??
+?????
+??g?y <<== y on last char :: Mismatch - cannot be lenghts of 5 long
+???rr
+b????
+????v
+????y
+??b?g
+?y??r
+?v???
+v??b?
+???r?
+??v??
+?????
+o??g?
+vv???
+??y??
+o?y?o
+?y?b?
+o?b?v
+r?b??
+????b
+?g?g?
+?b?g?
+????o
+vg?yr
+??o?v
+????v
+?????
+oo?og
+?o???
+??ro?
+?????
+?????
+??y?b
+??gb?..
+
+do just keep extending until no conflicts , that gives length of repeating solution ??
+
+lengths of 5 characters 
+0 1 2 3 4   (thats 5 characters) 
+5 6 7 8 9
+10 11 12 13 14
+15 etc.... 
+
+length of string s will be 0 to (- slen 1) 
+if character want to interrogate then return #\? wildcard character 
+
+|#
+
+(defun virtual-split-string (str n)
+  (let ((len (length str)))
+    (catch 'mismatch 
+      (loop for i from 0 to (- len 1) do 
+        (let ((k (+ i n)))
+          (cond 
+            ((<= k (- len 1)) 
+             (let ((ch1 (char str i))
+                   (ch2 (char str k)))
+               (cond 
+                 ((or (char= ch1 #\?) (char= ch2 #\?) (char= ch1 ch2)) 'ok)
+                 (t (throw 'mismatch (list (list i ch1) (list k ch2)))))))
+            (t ;; extend string symboliically with wildcards ??? match anything
+             'ok))))
+      nil)))
+
+
+(defun brute-part-two (str)
+  (catch 'found 
+    (loop for n from 1 do 
+      (let ((out (virtual-split-string str n)))
+        (cond 
+          ((null out) (format t "success ~a ~%" n)
+             (throw 'found n))
+          (t (format t "fail ~a : ~a~%" n out)))))))
+
+;; (in-package :fun)
+;; (brute-part-two *big*)
+;; success 1813 
+;; 1813 (11 bits, #x715)
+
+
+(defun ex2 () 
+  (brute-part-two "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"))
+;; (ex2)
+;; success 16 
+;; 16 (5 bits, #x10, #o20, #b10000)
+
+
