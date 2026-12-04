@@ -19,6 +19,10 @@ no debugger , no interaction ,
 (defun words (name)
   (let ((file (uiop:read-file-string name)))
     (remove #\newline file)))
+
+
+(defparameter *input* (words "../input.txt"))
+
 #|
  cycle 
  r -> o -> y -> g -> b -> v 
@@ -128,5 +132,230 @@ no debugger , no interaction ,
 ;; (defun part2 ()
 ;;   (three "../input.txt" #'<))
 
+#|
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; PART TWO ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+if i am going to rearrange input anyway we can simply translate input into count number of 
+r = 
+o =
+y = 
+g = 
+b = 
+v = 
+then work from that , suppose the always take letter that will cause it to travel the furthest ?
 
 
+suppose input "rybryb" , re-arrange to make the robot travel the furthest 
+"roygbv" repeated indefinitely 
+dont count current position e.g start on "r" in "roygbv" , we have "r" we travel forward 6
+"roygbv-roygbv"
+ ^12345 6   
+
+if we wanted to have the longest - we need a way to determine what the longest would be
+- if we perhaps simply "compute" where the cursor would be 
+
+|#
+
+;; case ecase ?? how change test from eql ??
+(defun count-input (str)
+  (let ((r 0)(o 0)(y 0)(g 0)(b 0)(v 0))
+    (loop for ch across str do 
+      (case ch 
+        ((#\r) (incf r))
+        ((#\o) (incf o))
+        ((#\y) (incf y))
+        ((#\g) (incf g))
+        ((#\b) (incf b))
+        ((#\v) (incf v))
+        (t (error "letter not found"))))
+    ;;`((r ,r)(o ,o)(y ,y)(g ,g)(b ,b)(v ,v))
+    (list r o y g b v)))
+
+
+;; sly - hwat is a sticker?
+(defparameter *input-counts* (count-input *input*))
+
+;; try -- reduce alist count 
+;; keep track of the count so far ... what if all zeros ? ie all letters exhausted
+;; (defun most (current arr count)
+;;   (cond 
+;;     ((char= current #\r) (most-r current arr count))
+;;     ((char= current #\o) (most-o current arr count))
+;;     ((char= current #\y) (most-y current arr count))
+;;     ((char= current #\g) (most-g current arr count))
+;;     ((char= current #\b) (most-b current arr count))
+;;     ((char= current #\v) (most-v current arr count))
+;;     (t (error "most bad character"))))
+
+;; (defun red-count (arr) (aref arr 0))
+;; (defun orange-count (arr) (aref arr 1))
+;; (defun yellow-count (arr) (aref arr 2))
+;; (defun green-count (arr) (aref arr 3))
+;; (defun blue-count (arr) (aref arr 4))
+;; (defun violet-count (arr) (aref arr 5))
+;; 
+;; (defun incr-red-count (arr n) (incf (aref arr 0) n))
+;; (defun incr-orange-count (arr n) (incf (aref arr 1) n))
+;; (defun incr-yellow-count (arr n) (incf (aref arr 2) n))
+;; (defun incr-green-count (arr n) (incf (aref arr 3) n))
+;; (defun incr-blue-count (arr n) (incf (aref arr 4) n))
+;; (defun incr-violet-count (arr n) (incf (aref arr 5) n))
+
+;; V12345 6
+;; roygbv-roygbv
+;; (defun most-r (current arr count) 
+;;   (cond 
+;;     ((char= current #\r)  
+
+
+
+;; R O Y G B V - R O Y G B V
+;; R - R 6
+;; R - V 5
+;; R - B 4
+;; R - G 3 
+;; R - Y 2 
+;; R - O 1 
+
+;; ;; ok for { y o y g b v  }
+;; (defun symbol-to-char (sym)
+;;   (second (assoc sym `((r #\r)(v #\v)(b #\b)(g #\g)(y #\y)(o #\o)))))
+;; 
+;; 
+;; (defmacro when-s-macro (s inc exit)
+;;   `(when (> ,s 0) (decf ,s) (incf total ,inc) (setq current ,(symbol-to-char s)) (throw ,exit t)))
+;;   
+;; ;; want to make macro-r but get |macro-r| ?? dont know how intern works 
+;; ;; (intern (string-downcase (format nil "macro-~a" 'r)) *package*)
+;; (defmacro clause-macro (s1 s2 s3 s4 s5 s6) 
+;;   (let ((exit (gensym "exit"))) 
+;;     `(catch ,exit 
+;;        (when-s-macro s1 6 ,exit)
+;;        (when-s-macro s2 5 ,exit)
+;;        (when-s-macro s3 4 ,exit)
+;;        (when-s-macro s4 3 ,exit)
+;;        (when-s-macro s5 2 ,exit)
+;;        (when-s-macro s6 1 ,exit)
+;;        (error "bad char"))))
+;; 
+;;        ;; (when (> ,s1 0) (decf ,s1) (incf total 6) (setq current ,(symbol-to-char s1)) (throw 'exit t))
+;;        ;; (when (> ,s1 0) (decf ,s1) (incf total 6) (setq current ,(symbol-to-char s1)) (throw 'exit t))
+;;        ;; (when (> ,s1 0) (decf ,s1) (incf total 6) (setq current ,(symbol-to-char s1)) (throw 'exit t))
+;;        ;; (when (> ,s1 0) (decf ,s1) (incf total 6) (setq current ,(symbol-to-char s1)) (throw 'exit t))
+;;        ;; (when (> ,s1 0) (decf ,s1) (incf total 6) (setq current ,(symbol-to-char s1)) (throw 'exit t))
+;;        ;; (when (> ,s1 0) (decf ,s1) (incf total 6) (setq current ,(symbol-to-char s1)) (throw 'exit t))
+;; 
+;; (defmacro macro-r ()  (clause-macro r v b g y o))
+;; 
+;; 
+;; (macro-r)
+
+;; ;;      R O Y G B V <- R O Y G B V 
+;; ;;        1 2 3 4 5    6
+(defmacro macro-r ()
+  `(cond 
+     ((> r 0) (decf r) (incf total 6) (setq current #\r))
+     ((> v 0) (decf v) (incf total 5) (setq current #\v))
+     ((> b 0) (decf b) (incf total 4) (setq current #\b))
+     ((> g 0) (decf g) (incf total 3) (setq current #\g))
+     ((> y 0) (decf y) (incf total 2) (setq current #\y))
+     ((> o 0) (decf o) (incf total 1) (setq current #\o))
+     (t (error "bad r"))))
+;; 
+;; 
+;; ;;      R O Y G B V <- R O Y G B V 
+;; ;;        1 2 3 4 5    6
+(defmacro macro-o ()
+  `(cond 
+     ((> o 0) (decf o) (incf total 6) (setq current #\o))
+     ((> r 0) (decf r) (incf total 5) (setq current #\r))
+     ((> v 0) (decf v) (incf total 4) (setq current #\v))
+     ((> b 0) (decf b) (incf total 3) (setq current #\b))
+     ((> g 0) (decf g) (incf total 2) (setq current #\g))
+     ((> y 0) (decf y) (incf total 1) (setq current #\y))
+     (t (error "bad o"))))
+;; 
+;; 
+(defmacro macro-y ()
+  `(cond 
+     ((> y 0) (decf y) (incf total 6) (setq current #\y))
+     ((> o 0) (decf o) (incf total 5) (setq current #\o))
+     ((> r 0) (decf r) (incf total 4) (setq current #\r))
+     ((> v 0) (decf v) (incf total 3) (setq current #\v))
+     ((> b 0) (decf b) (incf total 2) (setq current #\b))
+     ((> g 0) (decf g) (incf total 1) (setq current #\g))
+     (t (error "bad y"))))
+;; 
+;; 
+(defmacro macro-g ()
+  `(cond 
+     ((> g 0) (decf g) (incf total 6) (setq current #\g))
+     ((> y 0) (decf y) (incf total 5) (setq current #\y))
+     ((> o 0) (decf o) (incf total 4) (setq current #\o))
+     ((> r 0) (decf r) (incf total 3) (setq current #\r))
+     ((> v 0) (decf v) (incf total 2) (setq current #\v))
+     ((> b 0) (decf b) (incf total 1) (setq current #\b))
+     (t (error "bad g"))))
+;; 
+;; ;; r o y g b v - r o y g b v
+(defmacro macro-b ()
+  `(cond 
+     ((> b 0) (decf b) (incf total 6) (setq current #\b))
+     ((> g 0) (decf g) (incf total 5) (setq current #\g))
+     ((> y 0) (decf y) (incf total 4) (setq current #\y))
+     ((> o 0) (decf o) (incf total 3) (setq current #\o))
+     ((> r 0) (decf r) (incf total 2) (setq current #\r))
+     ((> v 0) (decf v) (incf total 1) (setq current #\v))
+     (t (error "bad b"))))
+
+
+(defmacro macro-v ()
+  `(cond 
+     ((> v 0) (decf v) (incf total 6) (setq current #\v))
+     ((> b 0) (decf b) (incf total 5) (setq current #\b))
+     ((> g 0) (decf g) (incf total 4) (setq current #\g))
+     ((> y 0) (decf y) (incf total 3) (setq current #\y))
+     ((> o 0) (decf o) (incf total 2) (setq current #\o))
+     ((> r 0) (decf r) (incf total 1) (setq current #\r))
+     (t (error "bad v"))))
+
+
+
+;; input is translated to 
+(defun longest (r o y g b v)
+  (let ((current #\r) ;; start at {r}oygbv-{r}oygbv-...
+        (total 0))
+    (catch 'done 
+    (loop while (or (> r 0)(> o 0)(> y 0)(> g 0)(> b 0)(> v 0)) do 
+      (format t "r~a o~a y~a g~a b~a v~a : total ~a  ~%" r o y g b v total)
+      (cond 
+        ((char= current #\r) (macro-r))
+        ((char= current #\o) (macro-o))
+        ((char= current #\y) (macro-y))
+        ((char= current #\g) (macro-g))
+        ((char= current #\b) (macro-b))
+        ((char= current #\v) (macro-v))
+        (t (error "unrecognised macro"))))
+    total)))
+
+                               
+      
+    
+(defun ex1 ()  (apply #'longest (count-input "rybryb")))
+(defun ex2 ()  (apply #'longest (count-input "vrvbvg")))
+(defun ex3 ()  (apply #'longest (count-input "groovyyoyo")))
+(defun ex4 ()  (apply #'longest (count-input "roygbvroygbvroygbv")))
+
+;; answer accepted !
+(defun part2 () (apply #'longest (count-input *input*)))
+;; 5509 (13 bits, #x1585)
+
+
+
+
+
+
+
+
+    
