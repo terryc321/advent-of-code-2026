@@ -19,7 +19,6 @@ no debugger , no interaction ,
 (defun words (name)
   (let ((file (uiop:read-file-string name)))
     (remove #\newline file)))
-
 #|
  cycle 
  r -> o -> y -> g -> b -> v 
