@@ -247,9 +247,10 @@ treat display as a string then
       (format t "we have exhausted all possibilities~%")
       (let ((total 0))
         (maphash (lambda (k v) 
-                   (setq total (+ total k))
-                   (format t "num ~a : tot ~a ~%" k total))
-                 used))))
+                   (setq total (+ total k)))
+                   ;;(format t "num ~a : tot ~a ~%" k total))
+                 used)
+        total)))
                 
             
 (defun example3 ()
@@ -283,5 +284,36 @@ treat display as a string then
 ;; NIL
 
 
-;;(make-hash-table :test '=)
+
+;; ;;(make-hash-table :test '=)
+;; FUN> (time (part2b))
+;; we have exhausted all possibilities
+;; Evaluation took:
+;;   0.018 seconds of real time
+;;   0.017830 seconds of total run time (0.017830 user, 0.000000 system)
+;;   100.00% CPU
+;;   66,005,498 processor cycles
+;;   9,783,584 bytes consed
+;;   
+;; 43083850
+;; FUN> (time (part1))
+;; sorted => (0 1 2 3 4 5 6 7 8 9 10 11 12 13 18 19 22 23 28 31 32 36 44 48 49 56
+;;            63 64 70 72 77 78 79 80 88 89 90 98 99 100 108 109 110 118 119 126
+;;            130 131 133 142 143 144 152 188 189 198 199 392 441 448 504 512 568
+;;            569 576 616 623 638 639 648 649 686 693 704 712 728 729 784 792 888
+;;            889 898 899 988 989 998 999)
+;; Evaluation took:
+;;   0.001 seconds of real time
+;;   0.000857 seconds of total run time (0.000857 user, 0.000000 system)
+;;   100.00% CPU
+;;   3,187,770 processor cycles
+;;   262,096 bytes consed
+;;   
+;; 25282
+
+;; does not take very long
+;; could we perhaps simulate execution and figure out how many operations we were doing
+;; have a different algorithm ?
+;; it doesnt take very long anyways
+
 
