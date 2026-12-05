@@ -1,7 +1,8 @@
 {:paths ["src" "resources"]
  :deps {org.clojure/clojure {:mvn/version "1.12.6"}}
  :aliases
- {:run-m {:main-opts ["-m" "aoc2026.day01"]}
+ {:bench {:extra-deps {criterium/criterium {:mvn/version "0.5.243-ALPHA"}}}
+  :run-m {:main-opts ["-m" "aoc2026.day01"]}
   :run-x {:ns-default aoc2026.day01
           :exec-fn greet
           :exec-args {:name "Clojure"}}
