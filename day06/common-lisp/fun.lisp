@@ -324,23 +324,36 @@ FUN> (length *edges*)
     (let ((size 41))
     (list (- (+ size 1) y) x))))
 
+(defun displacement (xy)
+  (destructuring-bind (x y) xy 
+    (list (+ x 19) (+ y 25))))
+
 ;; what transformation takes 
 (defun transforms ()
   ;; correspond ids 1 2 3 at current position
   (let ((pts `((5 14)(34 32)(10 5))))
-    (mapcar (lambda (pt) (rot90 (rot90 (rot90 pt)))) pts)))
+    (mapcar (lambda (pt) (displacement (rot90 pt))) pts)))
 
 (defparameter *spins* nil)
+
+
+;; The light with ID 1 goes at coordinates 47,30.
+;; The light with ID 2 goes at coordinates 29,59.
+;; The light with ID 3 goes at coordinates 56,35.
 
 (defun guess (pts depth path)
   (when (not (member pts *spins* :test #'equalp))
     (setq *spins* (cons pts *spins*))    
     (format t "added ~a : ~a to spins~%" path pts)
-    (format t "differences ~a~%" (destructuring-bind ((x y)(x2 y2)(x3 y3)) pts 
-                                   (list (list (- 47 y)(- 30 x))
-                                         (list (- 29 y2)(- 59 x2))
-                                         (list (- 56 y3)(- 35 x3)))))
-    )
+
+    (destructuring-bind ((x y)(x2 y2)(x3 y3)) pts 
+      (let ((dx (- x 47)) (dy (- y 30))
+            (dx2 (- x2 29)) (dy2 (- y2 59))
+            (dx3 (- x3 56)) (dy3 (- y3 35)))
+        (format t "delta id1 of ~a ~a ~%" dx dy)
+        (format t "delta id2 => ~a ~a ~%" dx2 dy2)
+        (format t "delta id3 => ~a ~a ~%" dx3 dy3))))
+  ;; 
   (cond 
     ((and (equalp (first pts) '(47 30))
           (equalp (second pts) '(29 59))
@@ -385,13 +398,17 @@ FUN> (length *edges*)
     
     (loop for y from 1 to 41 do 
       (loop for x from 1 to 41 do 
-        (let* ((size 200)(px (* size x))(py (* size y))(radius (floor size 2))
+        ;; size was 200
+        (let* ((size 100)(px (* size x))(py (* size y))(radius (floor size 2))
                (id (gethash (list x y) *grid*)))
           ;;(format t "~a ~%" px)
           ;; 
           (format stream "<circle cx=\"~a\" cy=\"~a\" r=\"~a\" fill=\"~a\" />~%"
                   px py radius
                   (cond 
+                    ((and (= x 47)(= y 30)) "red") ;; these coordinates outside the 41 x 41 grid ?
+                    ((and (= x 29)(= y 59)) "red")
+                    ((and (= x 56)(= y 35)) "red")
                     ((or (= id 1) (= id 2) (= id 3)) "pink")
                     ((edge-p id) "yellow")
                     ((corner-p id) "red")
@@ -412,10 +429,28 @@ FUN> (length *edges*)
    ))
 
 
+(defun part2 ()
+  (let ((id 2026))
+    (destructuring-bind (x y)  (displacement (rot90 (gethash id *grid*)))
+      (format nil "~a,~a" x y))))
+
+;; 
+;; FUN> (part2)
+;; "38,52" ...... answer accepted !
 
 
 
-
-
+(defun dump-rotated-svg ()  
+  (let ((temp (make-hash-table :test #'equalp)))
+    (maphash (lambda (k v) 
+               (cond
+                 ((integerp k) (let ((v2 (rot90 v)))
+                                 (setf (gethash k temp) v2)))
+                 ((listp k) (let ((k2 (rot90 k)))
+                              (setf (gethash k2 temp) v)))
+                 (t (error "bad key val"))))
+             *grid*)
+    (let ((*grid* temp))
+      (dump-svg))))
 
 
