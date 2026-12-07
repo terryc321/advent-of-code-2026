@@ -19,6 +19,20 @@ cd code/advent-of-code-2026/day01
 # create project directory {clojure} which namespace {aoc2026.day01} 
 clojure -Tnew app :name aoc2026/day01 :target-dir clojure
 
+```
 
 
+# fsharp
+
+```
+sudo pacman -Syu dotnet-sdk
+sudo pacman -S aspnet-runtime
+# check sdk 
+dotnet --list-sdks
+# 10.0.114 [/usr/share/dotnet/sdk]
+# add to .bashrc
+export PATH="$PATH:$HOME/.dotnet/tools"
+
+cd ~/code/advent-of-code-2026/day01 
+dotnet new console -lang "F#" -o fsharp
 ```
