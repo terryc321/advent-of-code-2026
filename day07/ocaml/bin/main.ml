@@ -125,8 +125,11 @@ let all_count lines = let f1 = forms1 lines in
 (* 
 
 forms1 : DPRJ is between VF and QB => ("DPRJ", "VF", "QB")
+form 1 is a between type
 forms2 : MQ is +143,-26 from RS => ("MQ","RS", 143,-26)
+form 2 is a displacement type 
 forms3 : MR is at 13747,15166  => ("MR",13747,15166) numerics!
+form3 is a position type 
 
 given some lines - a list of strings , we can classify and parse them appropriately
 
@@ -135,9 +138,79 @@ forms2 lines
 forms3 lines 
 all_count lines 
 
+do we want to have a map between a string and an id - just a number so comparison quicker ??
+
+find out how many different strings we have 
+[string , id ]
+
+we need some way to record where a particular label is located 
+forms3 lines - is already done for us !
+
+then we need to iterate over forms2 until they are all exhausted 
+
+knowns ("GJWQ", 11056, 16399)
+unknowns [ of type forms2 ] 
+
+when we can compute an unknown - we remove it from the list 
+
+                                        
+exploring removing an id from a list , if we should need it 
+                                         
+let forms3b = let fn x = let (s,_,_) = x in 
+                         let gjwq = String.equal s "GJWQ" in not gjwq in
+              List.filter fn (forms3 lines2)
+
+Some 3 : int option
+None 
+
 *)
-                                        
-                                        
+
+let rec find_known 
+          (id : string) 
+          (knowns : (string * int * int) list) 
+        : (string * int * int) option = 
+  match knowns with 
+  | [] -> None 
+  | (src, x , y) :: t -> if String.equal src id then Some (src,x,y)
+                         else find_known id t
+
+(*
+keep trying to expand knowns
+knowns : [("GJWQ", 11056, 16399); ("TKTHV", 12851, 14625); ("NW", 10645, 11882);
+unknowns : [("MQ", "RS", 143, -26); ("DV", "KQRTK", -142, -31);
+
+is known RS , MQ is +143,-26 from RS 
+
+*)
+
+(* we can tell if we are making progress since the length of knowns returned will grow *)
+let rec expand knowns unknowns = 
+  match unknowns with
+  | [] -> knowns  (* is dest in knowns list if so we can compute src ! *)
+  | (src,dest,dx,dy) :: tl -> match find_known dest knowns with 
+                                 | None -> expand knowns tl 
+                                 | Some (_ , x , y) -> (* src is dx + x , dy + y *)
+                                    let (x2,y2) = (dx + x , dy + y) in 
+                                    (
+                                      Printf.printf "found %s\n" dest ; 
+                                      flush stdout ; 
+                                    (* Printf.printf "Found %s at %d %d -> %s at %d %d \n" dest x y src src x2 y2 ; *)
+                                    expand ((src, x2,y2) :: knowns ) tl
+                                    )
+
+let rec keep_expand knowns unknowns = 
+  let ass = expand knowns unknowns in 
+  let bss = expand ass unknowns in 
+  if List.length bss = List.length ass then bss
+  else keep_expand bss unknowns
+
+
+let demo () = let lines = lines2 in 
+              let knowns = (forms3 lines) in 
+              let unknowns = (forms2 lines) in 
+              keep_expand knowns unknowns
+
+
 
 
 
