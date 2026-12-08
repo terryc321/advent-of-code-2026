@@ -3104,8 +3104,4 @@
 ;; check satisfiability and print location of X 
 (check-sat)
 (get-value (Xx Xy))
-
-
-
-
   

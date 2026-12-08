@@ -1,41 +1,53 @@
-
-;; set logic some linear algebra declaration
-(set-logic QF_LIA)
-
-;; declare all the variables 
-(declare-const Ax Int)
-(declare-const Ay Int)
-(declare-const Bx Int)
-(declare-const By Int)
-(declare-const Cx Int)
-(declare-const Cy Int)
-
-
-;; absolute positions
-; Example: B=(1, 0), C=(5, 4) 
-(assert (= Bx 1))
-(assert (= By 0))
-(assert (= Cx 5))
-(assert (= Cy 4))
-
-;; displacement rule 
-; Example constraint: B is 3 units right and 1 unit down from A
-(assert (= Bx (+ Ax 3)))
-(assert (= By (- Ay 1)))
-
-;; midpoint 
-; A is between B and C 
-; Reusable helper: point A is exact midpoint of B and C
-(define-fun midpoint ((ax Int) (ay Int)
-                      (bx Int) (by Int)
-                      (cx Int) (cy Int)) Bool
-  (and (= (* 2 ax) (+ bx cx))
-       (= (* 2 ay) (+ by cy))))
-
-(assert (midpoint Ax Ay Bx By Cx Cy))
-
-;; check satisfiability and print location of X 
-(check-sat)
-(get-value (Xx Xy))
+    
+    ;; advent code 2026 day 07 part 02 
+    ;;
+    ;; did anybody else graph the points looking at two blobs and wonder where the big X was ?
+    ;; gotta be meme for 2026 
+    ;;
+    ;; set logic integer AND real arithmetic 
+    (set-logic QF_LIRA)
+    
+    ;; declare all the variables 
+    (declare-const Ax Real)
+    (declare-const Ay Real)
+    (declare-const Bx Real)
+    (declare-const By Real)
+    (declare-const Cx Real)
+    (declare-const Cy Real)
+    
+    ;; absolute positions
+    ; Example: B=(1, 0), C=(5, 4) 
+    (assert (= Bx 1))
+    (assert (= By 0))
+    (assert (= Cx 5))
+    (assert (= Cy 4))
+    
+    ;; displacement rule 
+    ; Example constraint: B is 3 units right and 1 unit down from A
+    (assert (= Bx (+ Ax 3)))
+    (assert (= By (- Ay 1)))
+    
+    ;; midpoint 
+    ; A is between B and C 
+    ; Reusable helper: point A is exact midpoint of B and C
+    (define-fun midpoint ((ax Real) (ay Real)
+                          (bx Real) (by Real)
+                          (cx Real) (cy Real)) Bool
+      (and (= (* 2 ax) (+ bx cx))
+           (= (* 2 ay) (+ by cy))))
+    
+    ;; for each midpoint rule 
+    (assert (midpoint Ax Ay Bx By Cx Cy))
+    
+    ;; check satisfiability and print location of X 
+    (check-sat)
+    (get-value (Xx Xy))
+    
+    
+    ; [terry@cachyos-x8664 chicken6]$ z3 part2.smt2
+    ; sat
+    ; ((Xx 12465.0)
+    ;  (Xy 15292.0))
+    ; 12465,15292   .... answer accepted !
 
 
