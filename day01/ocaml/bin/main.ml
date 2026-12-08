@@ -107,3 +107,8 @@ let _ =
   match part1 with
   | [ a; b; c; d ] -> Stdio.printf "%d , %d , %d give product %d " a b c d
   | _ -> failwith "Expected at least 4 values"
+
+(* solution is brittle if the numbers exceed 64 bit size , Int.to_string may or may not do what we want
+we could end up with garbage
+no generic solution to this , just left to own devices 
+*)
