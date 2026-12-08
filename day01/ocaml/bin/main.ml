@@ -81,7 +81,7 @@ also automatically formatted on save !
 
 *)
 
-let part1 : int list =
+let run cmp : int list =
   let nums = contents in
   let counts = count_ints nums in
   let res = ref [] in
@@ -90,9 +90,7 @@ let part1 : int list =
       let kv = (key, data) in
       let extra = kv :: !res in
       (* Int.descending or flip arguments around Int.compare *)
-      let sorted =
-        List.sort extra ~compare:(fun (_, b1) (_, b2) -> Int.compare b2 b1)
-      in
+      let sorted = List.sort extra ~compare:cmp in
       let top3 = List.take sorted 3 in
       res := top3;
       ());
@@ -101,11 +99,25 @@ let part1 : int list =
   | [ (a, _); (b, _); (c, _) ] -> [ a; b; c; a * b * c ]
   | _ -> failwith "Expected at least 3 distinct values in counts"
 
+let part1 =
+  let cmp = fun (_, b1) (_, b2) -> Int.compare b2 b1 in
+  run cmp
+
+let part2 =
+  (* swap elements compare to get descending  *)
+  let cmp = fun (_, b1) (_, b2) -> Int.compare b1 b2 in
+  run cmp
+
 let a = count_ints [ 1; 2; 3 ]
 
 let _ =
-  match part1 with
-  | [ a; b; c; d ] -> Stdio.printf "%d , %d , %d give product %d " a b c d
+  (match part1 with
+  | [ a; b; c; d ] ->
+      Stdio.printf "part 1 : %d , %d , %d give product %d \n" a b c d
+  | _ -> failwith "Expected at least 4 values");
+  match part2 with
+  | [ a; b; c; d ] ->
+      Stdio.printf "part 2 : %d , %d , %d give product %d \n" a b c d
   | _ -> failwith "Expected at least 4 values"
 
 (* solution is brittle if the numbers exceed 64 bit size , Int.to_string may or may not do what we want
