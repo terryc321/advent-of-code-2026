@@ -74,7 +74,7 @@ step 3 would use the 3 letters starting with the 3rd letter in the string, and s
                                 (pass (exit pass))
                                 (#t 
                                  (let ((sub (cut str n)))
-                                   (format #t "str => ~a~%cut => ~a~%~%" str sub)
+                                   ;; (format #t "str => ~a~%cut => ~a~%~%" str sub)
                                    (foo (string-append str (string-reverse sub)) (+ n 1)))))))))
                  (foo seed 1))))))
         
@@ -96,9 +96,20 @@ step 3 would use the 3 letters starting with the 3rd letter in the string, and s
 ;; (part1)
 ;; "fhpqmsdhpqnfqmfh" ... answer accepted 
 
-
+;; ===== part two ======
+;; huh
+;; 
 ;; You need to add 100000000000000 to the "Password start" value.
 ;; 1 followed by 14 zeros ??
+;;
+;; 100 + 1679 ??
+;; 1000 
+;; 10000 
+;; 100000 
+
+(define (test3 start)
+  (let* ((seed "snfmqphd") (password-start start) (password-length 16))
+    (test seed password-start password-length)))
 
 
-
+;; stumped !!
