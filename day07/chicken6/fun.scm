@@ -773,7 +773,173 @@ do we need to plot the points , how many are there ?
                          ;;                              (foo (cdr xs))))))))
                          ;;   (foo pts)
                          ;;   (format #t "~%")))))
-                     
-                                       
+
+(define-syntax insert!
+  (syntax-rules ()
+    ((_ s a) (when (not (member s a)) (set! a (cons s a))))))
+    
+(import (chicken base))
+(import (srfi-132))
+;;(import (srfi-95)) ;; no srfi-95
+
+(define (find-all-variables in)
+  (let* ((all '())
+         (pos (positions in))
+         (dist (distances in))
+         (between (betweens in)))
+    (foreach pos (lambda (p)
+                   (match p 
+                     ((sym x y) 
+                      ;;(format #t "~a found~%" sym)
+                      (insert! sym all)
+                      ))))
+    (foreach dist (lambda (p)
+                   (match p 
+                     ((sym sym2 x y) 
+                      ;;(format #t "~a ~a found~%" sym sym2)
+                      (insert! sym all)
+                      (insert! sym2 all)
+                      ))))
+    (foreach between (lambda (p)
+                       (match p 
+                         ((sym sym2 sym3) 
+                          (insert! sym all)
+                          (insert! sym2 all)
+                          (insert! sym3 all)                          
+                          ;;(format #t "~a ~a ~a found~%" sym sym2 sym3)
+                          ))))
+    ;;(list-sort string<? all)
+    (list-sort string<? (map symbol->string all))
+    ))
+
+    
+;; ;; displacement rule 
+;; ; Example constraint: B is 3 units right and 1 unit down from A
+;; (assert (= Bx (+ Ax 3)))
+;; (assert (= By (- Ay 1)))
+
+
+
+(define (run2)
+  (with-output-to-file "part2.smt2"
+    (lambda ()
+  (let* ((input (read-file "../input.txt")))
+    ;; linear logic header 
+    (format #t "; aoc2026 day07 solve using z3~%")
+    (format #t "; set logic some linear algebra declaration~%(set-logic QF_LIA)~%")
+    ;; declare all variables 
+    (format #t "; declare all variables~%")
+    (foreach (find-all-variables input) 
+             (lambda (s)
+               (format #t "(declare-const ~ax Int)~%" s)
+               (format #t "(declare-const ~ay Int)~%" s)
+               ))
+    ;; absolute positions 
+    (format #t "; absolute positions~%")
+    (foreach (positions input) 
+             (lambda (p)
+               (match p 
+                 ((s x y) 
+                  (format #t "(assert (= ~ax ~a))~%" s x)
+                  (format #t "(assert (= ~ay ~a))~%" s y)))))
+    ;; displacement rules 
+    (format #t "; displacement rules ~%")
+    (foreach (distances input) 
+             (lambda (p)
+               (match p 
+                 ((s s2 x y) 
+                  (format #t "(assert (= ~ax (+ ~ax ~a)))~%" s s2 x)
+                  (format #t "(assert (= ~ay (+ ~ay ~a)))~%" s s2 y)
+                  ))))
+
+    ;; midpoint formula
+    (format #t ";; midpoint 
+; A is between B and C 
+; Reusable helper: point A is exact midpoint of B and C
+(define-fun midpoint ((ax Int) (ay Int)
+                      (bx Int) (by Int)
+                      (cx Int) (cy Int)) Bool
+  (and (= (* 2 ax) (+ bx cx))
+       (= (* 2 ay) (+ by cy))))
+    ")
+
+    ;; midpoint rules 
+    (format #t "; midpoint rules ~%")
+    (foreach (betweens input) 
+             (lambda (p)
+               (match p 
+                 ((s s2 s3) 
+                  (format #t "(assert (midpoint ~ax ~ay ~ax ~ay ~ax ~ay))~%"
+                          s s s2 s2 s3 s3)
+                  ))))
+
+
+    ;; footer 
+    (format #t "~%;; check satisfiability and print location of X 
+(check-sat)
+(get-value (Xx Xy))
+  ")
+
+    #t))))
+    
+    ;; dump all positions input 
+    
+
+
+;; ;; recode entire problem into z3 microsoft solver lazy                     
+;; (define (experiment3)
+;;   
+;;     (letrec ((foo (lambda (s1 s2 progress)
+;;                     (cond 
+;;                      ((and (null? s1) (not progress)) "done - no progress made" knowns)
+;;                      ((and (null? s1) progress) "go again" (foo s2 '() #f))
+;;                      (#t (let ((rule (car s1)))
+;;                            (cond 
+;;                             ((= (length rule) 3) ;; (A B C)  A is between B and C
+;;                              (let ((a (first rule))(b (second rule))(c (third rule)))
+;;                                ;; is a already known ? if so discard rule + pass progress
+;;                                ;; if kb kc both known - we can enter position of a
+;;                                (cond 
+;;                                 ((find-known a knowns) (foo (cdr s1) s2 progress))
+;;                                 (#t (let ((kb (find-known b knowns))
+;;                                           (kc (find-known c knowns)))
+;;                                       (cond 
+;;                                        ((and kb kc) (let ((kbx (second kb))(kby (third kb))
+;;                                                           (kcx (second kc))(kcy (third kc)))
+;;                                                       (format #t "discovered ~a position ~%" a)
+;;                                                       (set! knowns 
+;;                                                         (cons (list a (/ (+ kbx kcx) 2)
+;;                                                                     (/ (+ kby kcy) 2))
+;;                                                               knowns))
+;;                                                       ;; definitive progress + discard rule
+;;                                                       (foo (cdr s1) s2 #t)))
+;;                                        (#t 
+;;                                         ;; no progress for this rule yet
+;;                                         (foo (cdr s1) (cons (car s1) s2) progress))))))))
+;;                             ((= (length rule) 4) ;; distance from (A B X Y)
+;;                              (let ((a (first rule))(b (second rule))(x (third rule))(y (fourth rule)))
+;;                                ;; if a is already known ? if so discard rule + pass progress
+;;                                ;; if b is known - we can enter position of a 
+;;                                (cond 
+;;                                 ((find-known a knowns) (foo (cdr s1) s2 progress))
+;;                                 (#t (let ((kb (find-known b knowns)))
+;;                                       (cond
+;;                                        (kb (let ((kbx (second kb))(kby (third kb)))
+;;                                              (set! knowns (cons (list a (+ kbx x) (+ kby y)) knowns))
+;;                                              (format #t "discovered ~a position ~%" a)
+;;                                              ;; definitive progress + discard rule
+;;                                              (foo (cdr s1) s2 #t)))
+;;                                        (#t 
+;;                                         ;; no progress for this rule yet
+;;                                         (foo (cdr s1) (cons (car s1) s2) progress)
+;;                                         )))))))
+;;                             (#t (error "bad")))))))))
+;;       (foo s1 s2 progress))))
+  
+
+
+
+
+
                        
 
