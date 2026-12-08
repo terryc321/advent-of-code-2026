@@ -42,6 +42,7 @@ no debugger , no interaction ,
           (let ((vals (list (first (first sorted))
                             (first (second sorted))
                             (first (third sorted)))))
+            (format t "top vals ~a~%" vals)
             (apply '* vals)))))))
 
 

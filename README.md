@@ -4,6 +4,30 @@ how cute are we trying to be
 
 lets review aoc code in different languages , common lisp , 
 
+# ocaml 
+
+the very latest version of the ocaml compiler will not work with some lsp stuff , 
+so if we downgrade compiler slightly then everything should work out the box 
+there is again some setup involved but it should be *fairly* painless
+
+```
+opam create switch ocaml-lsp 5.3.0 
+opam install core core_bench utop
+
+we need to write an ocaml init file so it loads core libraries
+
+~/.ocamlinit 
+##use "topfind";;
+#thread;;
+#require "core.top";;
+#require "ppx_jane";;
+open Base;;
+
+opam install ocaml-lsp-server ocamlformat dune 
+
+```
+
+
 # clojure
 
 ```

@@ -1,0 +1,9 @@
+;; added jane street Stdio 
+;; added core to libraries 
+
+(executable
+ (public_name ocaml)
+ (name main)
+ (libraries core ocaml stdio)
+ (preprocess
+  (pps ppx_jane)))
