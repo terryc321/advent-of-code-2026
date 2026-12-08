@@ -15,7 +15,7 @@
 (import (chicken pretty-print))
 (import (matchable)) ;; match 
 (import (chicken base)) ;; asserts
-
+(import (scheme base))
 ;; Destructuring a nested list and a dotted tail
 (match '((1 2) 3 4 5)
   (((a b) c . rest)
@@ -883,7 +883,81 @@ do we need to plot the points , how many are there ?
     #t))))
     
     ;; dump all positions input 
+
+(define (run3)
+  (with-output-to-file "part2c.smt2"
+    (lambda ()
+  (let* ((input (read-file "../input.txt")))
+    ;; linear logic header 
+    (format #t "; aoc2026 day07 solve using z3~%")
+    (format #t "; set logic some linear and real algebra declaration~%(set-logic QF_LIRA)~%")
+    ;; declare all variables 
+    (format #t "; declare all variables~%")
+    (foreach (find-all-variables input) 
+             (lambda (s)
+               (format #t "(declare-const ~ax Real)~%" s)
+               (format #t "(declare-const ~ay Real)~%" s)
+               ))
+    ;; absolute positions 
+    (format #t "; absolute positions~%")
+    (foreach (positions input) 
+             (lambda (p)
+               (match p 
+                 ((s x y) 
+                  (format #t "(assert (= ~ax ~a))~%" s (inexact x))
+                  (format #t "(assert (= ~ay ~a))~%" s (inexact y))))))
+    ;; displacement rules 
+    (format #t "; displacement rules ~%")
+    (foreach (distances input) 
+             (lambda (p)
+               (match p 
+                 ((s s2 x y) 
+                  (format #t "(assert (= ~ax (+ ~ax ~a)))~%" s s2 (inexact x))
+                  (format #t "(assert (= ~ay (+ ~ay ~a)))~%" s s2 (inexact y))
+                  ))))
+
+    ;; midpoint formula3
+    (format #t ";; midpoint 
+; A is between B and C 
+; Reusable helper: point A is exact midpoint of B and C
+(define-fun midpoint ((ax Real) (ay Real)
+                      (bx Real) (by Real)
+                      (cx Real) (cy Real)) Bool
+  (and (= (* 2.0 ax) (+ bx cx))
+       (= (* 2.0 ay) (+ by cy))))
+    ")
+
+    ;; midpoint rules 
+    (format #t "; midpoint rules ~%")
+    (foreach (betweens input) 
+             (lambda (p)
+               (match p 
+                 ((s s2 s3) 
+                  (format #t "(assert (midpoint ~ax ~ay ~ax ~ay ~ax ~ay))~%"
+                          s s s2 s2 s3 s3)
+                  ))))
+
+
+    ;; footer 
+    (format #t "~%;; check satisfiability and print location of X 
+(check-sat)
+(get-value (Xx Xy))~%
+  ")
+
+    #t))))
+
     
+;; changed Int to Real using text editor on smt2 file , forgot to change all Int to Real in run3 !
+;; fixed !! -- (run3)  now produces part2c.smt2  , which z3 can now solve correctly !! ah , breathe ..
+;;
+;; sat
+;; ((Xx 12465.0)
+;;  (Xy 15292.0))
+;; try coordinate 12465,15292
+;; answer accepted !! ..............
+
+;; curiously z3 now refuses to find the answer any more and says unsat , even though it did find the answer before
+;; compiler bugs??
 
 
 ;; ;; recode entire problem into z3 microsoft solver lazy                     
