@@ -23,6 +23,7 @@ set element in grid at x y using (setf (aref grid x y) *value*)
   (:use :cl))
 
 ;; (declaim (optimize (speed 3)(safety 0)(debug 0)(space 0)))
+(declaim (optimize (speed 0)(safety 0)(debug 3)(space 0)))
 
 
 (in-package :fun)
@@ -97,6 +98,8 @@ set element in grid at x y using (setf (aref grid x y) *value*)
 ;; theres no grid - just a 2d array 
 (defparameter *in* (parse "../input.txt"))
 (defparameter *ex* (parse "../example.txt"))
+(defparameter *ex2* (parse "../example2.txt"))
+
 
 
 
@@ -658,6 +661,185 @@ no T style connections
             (format t "boxed-out-se : placed F at ~a ~a ~%" x y)
             (setf (aref grid x y) #\F)))))))))
 
+;; ===================================================================
+;; fully determined a square can only connect to two other squares 
+
+(defun det-ne (grid) 
+  (let ((width (grid-width grid))
+	(height (grid-height grid)))     
+    (loop for x from 1 to width do 
+      (loop for y from 1 to height do 
+      (let* ((x2 (- x 1))  (y2 y)
+             (x3 x)   (y3 (+ y 1)))
+        (when (and (onboard-p grid x y)
+                   (onboard-p grid x2 y2)
+                   (onboard-p grid x3 y3))
+        (let ((ch  (aref grid x y))
+              (ch2 (aref grid x2 y2))
+              (ch3 (aref grid x3 y3)))
+          (when (and (char= ch #\.)
+                     (or (char= ch2 #\L)(char= ch2 #\F)(char= ch2 #\-))
+                     (or (char= ch3 #\J) (char= ch3 #\|)(char= ch3 #\L)))
+            (format t "det-ne : placed 7 at ~a ~a ~%" x y)
+            (setf (aref grid x y) #\7)))))))))
+
+
+(defun det-nw (grid) 
+  (let ((width (grid-width grid))
+	(height (grid-height grid)))     
+    (loop for x from 1 to width do 
+      (loop for y from 1 to height do 
+      (let* ((x2 (+ x 1))  (y2 y)
+             (x3 x)   (y3 (+ y 1)))
+        (when (and (onboard-p grid x y)
+                   (onboard-p grid x2 y2)
+                   (onboard-p grid x3 y3))
+        (let ((ch  (aref grid x y))
+              (ch2 (aref grid x2 y2))
+              (ch3 (aref grid x3 y3)))
+          (when (and (char= ch #\.)
+                     (or (char= ch2 #\J)(char= ch2 #\-)(char= ch2 #\7))
+                     (or (char= ch3 #\J) (char= ch3 #\|)(char= ch3 #\L)))
+            (format t "det-nw : placed F at ~a ~a ~%" x y)
+            (setf (aref grid x y) #\F)))))))))
+
+
+(defun det-se (grid) 
+  (let ((width (grid-width grid))
+	(height (grid-height grid)))     
+    (loop for x from 1 to width do 
+      (loop for y from 1 to height do 
+      (let* ((x2 x)  (y2 (- y 1))
+             (x3 (- x 1))  (y3 y))
+        (when (and (onboard-p grid x y)
+                   (onboard-p grid x2 y2)
+                   (onboard-p grid x3 y3))
+        (let ((ch  (aref grid x y))
+              (ch2 (aref grid x2 y2))
+              (ch3 (aref grid x3 y3)))
+          (when (and (char= ch #\.)
+                     (or (char= ch2 #\7)(char= ch2 #\|)(char= ch2 #\F))
+                     (or (char= ch3 #\L) (char= ch3 #\-)(char= ch3 #\F)))
+            (format t "det-se : placed J at ~a ~a ~%" x y)
+            (setf (aref grid x y) #\J)))))))))
+
+
+
+(defun det-sw (grid) 
+  (let ((width (grid-width grid))
+	(height (grid-height grid)))     
+    (loop for x from 1 to width do 
+      (loop for y from 1 to height do 
+      (let* ((x2 x)  (y2 (- y 1))
+             (x3 (- x 1))  (y3 y))
+        (when (and (onboard-p grid x y)
+                   (onboard-p grid x2 y2)
+                   (onboard-p grid x3 y3))
+        (let ((ch  (aref grid x y))
+              (ch2 (aref grid x2 y2))
+              (ch3 (aref grid x3 y3)))
+          (when (and (char= ch #\.)
+                     (or (char= ch2 #\7)(char= ch2 #\|)(char= ch2 #\F))
+                     (or (char= ch3 #\J) (char= ch3 #\-)(char= ch3 #\7)))
+            (format t "det-sw : placed L at ~a ~a ~%" x y)
+            (setf (aref grid x y) #\L)))))))))
+
+
+;; ======================================================================
+;; consistency checks 
+
+(defun consistency-j-left (grid)
+  (let ((width (grid-width grid))
+	(height (grid-height grid)))       
+    (loop for x from 1 to width do 
+    (loop for y from 1 to height do 
+      (let* ((x2 x)  
+             (y2 (- y 1))
+             (x3 (- x 1))  
+             (y3 y))
+        (when (and (onboard-p grid x y)
+                   (onboard-p grid x2 y2)
+                   (onboard-p grid x3 y3))
+        (let ((ch  (aref grid x y))
+              (ch2 (aref grid x2 y2))
+              (ch3 (aref grid x3 y3)))
+          (when (and (char= ch #\J)
+                     (or (char= ch2 #\7)(char= ch2 #\-)(char= ch2 #\L))
+                     (or (char= ch3 #\J) (char= ch3 #\|)(char= ch3 #\7)))
+            (throw 'inconsistent (list x y))))))))))
+
+  
+
+
+; what gets passed in as a macro ?
+;; how do  i write a macro again ? 
+(defmacro foo (a b c)
+  `(dolist (v ,a)
+     (format t "hello world ~%")))
+
+(defmacro match (chars-string-conditions @body)
+  `(let ((i 0))
+     (dolist (chars-string ,chars-string-conditions)
+       (format t "~a : got ~a ~%" i chars-string)
+       (incf i))))
+  
+
+;; ============================================================================
+;;
+;;        ch1
+;;    ch2 ch  ch3
+;;        ch4 
+;; based on all these things we can determine if there is an inconsistency , or determined answer
+;; or still as yet undetermined
+;;
+;;
+;; (defun heuristic (grid)
+;;   (let ((width (grid-width grid))
+;; 	(height (grid-height grid)))       
+;;     (loop for x from 1 to width do 
+;;     (loop for y from 1 to height do 
+;;       (let* ( (p1x x)(p1y (- y 1)) ; above
+;;               (p2x (- x 1))(p2y y) ; left
+;;               (p3x (+ x 1))(p3y y) ; right 
+;;               (p4x x)(p4y (+ y 1)) ; down
+;;               (ch1 #\#)
+;;               (ch2 #\#)
+;;               (ch3 #\#)
+;;               (ch4 #\#)
+;;               (ch (aref grid x y)) ; centre
+;;               )
+;;         (when (onboard-p grid p1x p1y) (setq ch1 (aref grid p1x p1y)))
+;;         (when (onboard-p grid p2x p2y) (setq ch2 (aref grid p2x p2y)))
+;;         (when (onboard-p grid p3x p3y) (setq ch3 (aref grid p3x p3y)))
+;;         (when (onboard-p grid p4x p4y) (setq ch4 (aref grid p4x p4y)))
+;;         ;; if not on board - given an obstacle by default - which equivalent for our purposes
+;;         ;; choices # 7 F J L - | 
+;;         ;; no talk [ch1 ch2] -> infer [ch3 ch4] must talk -> F 
+;;         ;; ch1 J - L # :  ch2 J | 7 
+;;         ;; (ch1 J - L # 
+;;         (when (and (or (char= ch1 
+;; 
+;;                     
+;;              (y2 (- y 1))
+;;              (x3 (- x 1))  
+;;              (y3 y))
+;;         (when (and (onboard-p grid x y)
+;;                    (onboard-p grid x2 y2)
+;;                    (onboard-p grid x3 y3))
+;;         (let ((ch  (aref grid x y))
+;;               (ch2 (aref grid x2 y2))
+;;               (ch3 (aref grid x3 y3)))
+;;           (when (and (char= ch #\J)
+;;                      (or (char= ch2 #\7)(char= ch2 #\-)(char= ch2 #\L))
+;;                      (or (char= ch3 #\J) (char= ch3 #\|)(char= ch3 #\7)))
+;;             (throw 'inconsistent (list x y))))))))))
+
+
+
+
+
+
+
 
 
 
@@ -713,6 +895,12 @@ no T style connections
     (boxed-out-north-east grid)
     (boxed-out-south-east grid) 
     ;;
+    ;; ---- fully determined 
+    (det-ne grid)
+    (det-nw grid) 
+    (det-se grid) 
+    (det-sw grid)
+
     ;;
     grid))
 
