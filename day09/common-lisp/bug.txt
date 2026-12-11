@@ -1,0 +1,63 @@
+
+;; ;; ===================================================================    
+;; (defun game (grid) 
+;;   (let ((width (grid-width grid))
+;; 	(height (grid-height grid)))
+;;     ;;
+;;     ;; --- put pieces in corners -- 
+;;     ;;
+;;     (place-corners grid)
+;;     ;; 
+;;     ;; --- obstacle on edge rules --- 
+;;     ;; 
+;;     (topline-obstacle-right grid)
+;;     (topline-obstacle-left grid)
+;;     ;;
+;;     (botline-obstacle-right grid)
+;;     (botline-obstacle-left grid)
+;;     ;;
+;;     (leftline-obstacle-above grid)
+;;     (leftline-obstacle-below grid)
+;;     ;;
+;;     (rightline-obstacle-above grid)
+;;     (rightline-obstacle-below grid)
+;;     ;;
+;;     ;;
+;;     (leftline-f-o-f grid)
+;;     (leftline-l-o-l grid)    
+;;     ;;
+;;     (rightline-7-o-7 grid)
+;;     (rightline-j-o-j grid)
+;;     ;; 
+;;     (topline-f-o-f grid)
+;;     (topline-7-o-7 grid)    
+;;     ;; 
+;;     (botline-l-o-l grid)
+;;     (botline-j-o-j grid)    
+;;     ;;
+;;     ;;  --- middley rules 
+;;     ;;
+;;     (vertical-f-o-l grid)
+;;     (vertical-7-o-j grid)
+;;     ;;
+;;     (horizontal-f-o-7 grid)
+;;     (horizontal-l-o-j grid)
+;;     ;;
+;;     ;; --- boxed out rules 
+;;     ;;
+;;     (boxed-out-north-west grid)
+;;     (boxed-out-south-west grid) 
+;;     ;;
+;;     (boxed-out-north-east grid)
+;;     (boxed-out-south-east grid) 
+;;     ;;
+;;     ;; ---- fully determined 
+;;     (det-ne grid)
+;;     (det-nw grid) 
+;;     (det-se grid) 
+;;     (det-sw grid)
+;; 
+;;     ;;
+;;     grid))
+
+

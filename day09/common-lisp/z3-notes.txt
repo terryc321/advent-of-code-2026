@@ -1,0 +1,46 @@
+
+
+lets have six different pieces to place A B C D E F G 
+let G be obstacle # 
+let A be 
+
+;        north
+;   west       east
+;        south 
+;
+
+(declare-sort Item)
+(declare-const A Item) ; F east - south trace 
+(declare-const B Item) ; 7 west - south trace 
+(declare-const C Item) ; L east - north trace 
+(declare-const D Item) ; J west - north trace 
+(declare-const E Item) ; - horizontal trace 
+(declare-const F Item) ; | vertical trace 
+(declare-const G Item) ; # obstacle 
+
+; get computer to translate these from grid 
+; what rules do we need to make it viable 
+
+;; square(row, col, item) is true iff (row, col) contains item
+(declare-fun square (Int Int Item) Bool)
+
+; assume corners are pre-determined
+(assert (square 1 1 A))          ; F at top left 
+(assert (square WIDTH HEIGHT D)) ; J at bottom right
+(assert (square WIDTH 1 B))      ; 7 at top right corner
+(assert (square 1 HEIGHT C))     ; L at bottom left corner
+
+; place already 
+
+; ;; Allowed items at (1, 1): one of A, B, D, E (C and F excluded)
+; (assert (or (square 1 1 A)
+;             (square 1 1 B)
+;             (square 1 1 D)
+;             (square 1 1 E)))
+
+; ;; Example exclusion: C not allowed at (1, 1)
+; (assert (not (square 1 1 C)))
+
+
+(check-sat)
+(get-model)
