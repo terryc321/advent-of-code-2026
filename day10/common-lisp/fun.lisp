@@ -205,6 +205,10 @@
 ;; if no solution found - we throw error
 
 
+;; day 10 part 2 
+;; we need to move them all together ?
+;; 
+
 
 
 
